@@ -1,0 +1,22 @@
+# Environment & secrets
+.env
+.env.local
+.env*.local
+
+# Python
+backend/venv/
+backend/__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Sample test audio (remove if you want to keep small samples)
+backend/sample.mp3
+backend/sample.wav
+
+# Next.js / Node
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/npm-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
