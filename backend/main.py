@@ -40,6 +40,9 @@ ALLOWED_MIME_TYPES = {
     "audio/aac",
     "application/octet-stream",
 }
+@app.get("/")
+def home():
+    return {"message": "Backend is working!"}
 
 
 @app.get("/health")
