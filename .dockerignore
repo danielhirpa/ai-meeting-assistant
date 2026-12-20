@@ -1,0 +1,28 @@
+# Git and version control
+.git/
+.gitignore
+
+# Python caches and virtual environment
+backend/venv/
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Environment files and test audio
+backend/.env
+.env
+.env.*
+backend/sample.mp3
+backend/sample.wav
+
+# Frontend & editor files
+frontend/node_modules/
+frontend/.next/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

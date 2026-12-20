@@ -2,7 +2,7 @@ import asyncio
 import os
 import tempfile
 from pathlib import Path
-from fastapi import FastAPI, File, HTTPException, UploadFile, status
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from schemas import MeetingAnalysisResult
 from services.meeting_ai import analyze_meeting_audio
@@ -10,13 +10,21 @@ from services.meeting_ai import analyze_meeting_audio
 app = FastAPI(
     title="AI Meeting Assistant API",
     description="Transcribe meeting audio, summarize discussions, and extract tasks and decisions.",
-    version="0.3.0",
+    version="0.3.1",
 )
 
-# Allow local Next.js frontend during development
+# Allow local Next.js frontend during development, or override via ALLOWED_ORIGINS
+default_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
+env_origins = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+allowed_origins = env_origins or default_origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -40,6 +48,8 @@ ALLOWED_MIME_TYPES = {
     "audio/aac",
     "application/octet-stream",
 }
+
+
 @app.get("/")
 def home():
     return {"message": "Backend is working!"}
@@ -55,7 +65,7 @@ async def health_check():
     response_model=MeetingAnalysisResult,
     status_code=status.HTTP_200_OK,
 )
-async def analyze_meeting(file: UploadFile = File(...)):
+async def analyze_meeting(response: Response, file: UploadFile = File(...)):
     if not file.filename:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -100,6 +110,8 @@ async def analyze_meeting(file: UploadFile = File(...)):
             )
 
         result = await asyncio.to_thread(analyze_meeting_audio, str(temp_path))
+        response.headers["X-Upload-Bytes"] = str(total_bytes)
+        response.headers["X-File-Extension"] = ext
         return result
 
     except HTTPException:
